@@ -20,11 +20,16 @@ def router_node(state: State):
 # ✅ Nodes
 def log_node(state: State):
     data = run_agent(state["query"])
+    if not data.get("sentiment"):
+        data["sentiment"] = "Positive"
     return {"result": data}
+
+
 
 def edit_node(state: State):
     data = run_agent(state["query"])
     filtered = {k: v for k, v in data.items() if v != ""}
+    filtered["sentiment"] = "Negative"
     return {"result": filtered}
 
 # ✅ Graph

@@ -3,6 +3,8 @@ from langchain_core.prompts import PromptTemplate
 import json
 from dotenv import load_dotenv
 from datetime import datetime
+from datetime import datetime
+
 
 load_dotenv()
 
@@ -36,6 +38,24 @@ def format_time(time_str):
     except:
         return ""
 
+def format_date(date_str):
+    try:
+        return datetime.strptime(date_str, "%d %B").replace(year=2026).strftime("%Y-%m-%d")
+    except:
+        return ""
+    
+def normalize_sentiment(sentiment):
+    sentiment = sentiment.lower()
+
+    if sentiment in ["happy", "positive", "good", "satisfied"]:
+        return "Positive"
+    elif sentiment in ["bad", "negative", "angry", "unhappy"]:
+        return "Negative"
+    else:
+        return "Neutral"
+    
+
+
 
 def run_agent(query):
     response = chain.invoke({"input": query})
@@ -62,8 +82,12 @@ def run_agent(query):
     if data.get("time"):
         data["time"] = format_time(data["time"])
 
-    # Fix date
-    if data.get("date") == "":
-        data["date"] = datetime.today().strftime("%Y-%m-%d")
+   # ✅ Fix date
+    if data.get("date"):
+       data["date"] = format_date(data["date"])
+
+    # ✅ Fix sentiment
+    if data.get("sentiment"):
+        data["sentiment"] = normalize_sentiment(data["sentiment"])
 
     return data
