@@ -24,40 +24,41 @@ export default function LogInteractionScreen() {
     } catch (err) { console.error(err); }
   };
 
- const handleChat = async () => {
-  if (!chatInput) return;
+  const handleChat = async () => {
+    if (!chatInput) return;
 
-  dispatch(addChatMessage({ role: "user", text: chatInput }));
-  const currentQuery = chatInput;
-  setChatInput("");
+    dispatch(addChatMessage({ role: "user", text: chatInput }));
+    const currentQuery = chatInput;
+    setChatInput("");
 
-  try {
-    const res = await axios.post("http://localhost:8000/chat", {
-      query: currentQuery,
-    });
+    try {
+      const res = await axios.post("http://localhost:8000/chat", {
+        query: currentQuery,
+      });
 
-    const data = res.data;
+      const data = res.data;
 
-    // Show message
-    dispatch(
-      addChatMessage({
+      // Show message
+      dispatch(
+        addChatMessage({
+          role: "bot",
+          text: "Form auto-filled using AI 🚀",
+        })
+      );
+
+      Object.keys(data).forEach((key) => {
+        if (data[key] !== "" && data[key] !== null) {
+          dispatch(updateField({ field: key, value: data[key] }));
+        }
+      });
+
+    } catch (err) {
+      dispatch(addChatMessage({
         role: "bot",
-        text: "Form auto-filled using AI 🚀",
-      })
-    );
-
-    // 🔥 AUTO FILL FORM
-    Object.keys(data).forEach((key) => {
-      dispatch(updateField({ field: key, value: data[key] }));
-    });
-
-  } catch (err) {
-    dispatch(addChatMessage({
-      role: "bot",
-      text: "Error connecting to AI",
-    }));
-  }
-};
+        text: "Error connecting to AI",
+      }));
+    }
+  };
 
   return (
     <div style={styles.container}>
@@ -66,21 +67,21 @@ export default function LogInteractionScreen() {
         <h1 style={styles.title}>Log HCP Interaction</h1>
         <div style={styles.card}>
           <h3 style={styles.sectionHeader}>Interaction Details</h3>
-          
+
           <div style={styles.row}>
             <div style={styles.col}>
               <label style={styles.label}>HCP Name</label>
-              <input 
-                style={styles.input} 
-                placeholder="Search or select HCP..." 
+              <input
+                style={styles.input}
+                placeholder="Search or select HCP..."
                 value={formData.hcpName}
                 onChange={(e) => handleInputChange("hcpName", e.target.value)}
               />
             </div>
             <div style={styles.col}>
               <label style={styles.label}>Interaction Type</label>
-              <select 
-                style={styles.input} 
+              <select
+                style={styles.input}
                 value={formData.interactionType}
                 onChange={(e) => handleInputChange("interactionType", e.target.value)}
               >
@@ -106,34 +107,34 @@ export default function LogInteractionScreen() {
           <input style={styles.input} placeholder="Enter names or search..." value={formData.attendees} onChange={(e) => handleInputChange("attendees", e.target.value)} />
 
           <label style={styles.label}>Topics Discussed</label>
-          <textarea style={{...styles.input, height: '80px'}} placeholder="Enter key discussion points..." value={formData.topics} onChange={(e) => handleInputChange("topics", e.target.value)} />
+          <textarea style={{ ...styles.input, height: '80px' }} placeholder="Enter key discussion points..." value={formData.topics} onChange={(e) => handleInputChange("topics", e.target.value)} />
 
           <button style={styles.voiceBtn}>🎙️ Summarize from Voice Note (Requires Consent)</button>
 
           <h3 style={styles.sectionHeader}>Materials & Samples</h3>
           <div style={styles.row}>
-             <button style={styles.secondaryBtn}>Search/Add Materials</button>
-             <button style={styles.secondaryBtn}>Add Sample</button>
+            <button style={styles.secondaryBtn}>Search/Add Materials</button>
+            <button style={styles.secondaryBtn}>Add Sample</button>
           </div>
 
           <label style={styles.label}>Observed/Inferred HCP Sentiment</label>
           <div style={styles.sentimentRow}>
             {["Positive", "Neutral", "Negative"].map(s => (
-              <label key={s} style={{marginRight: '15px'}}>
+              <label key={s} style={{ marginRight: '15px' }}>
                 <input type="radio" name="sentiment" checked={formData.sentiment === s} onChange={() => handleInputChange("sentiment", s)} /> {s}
               </label>
             ))}
           </div>
 
           <label style={styles.label}>Outcomes</label>
-          <textarea style={{...styles.input, height: '60px'}} placeholder="Key outcomes or agreements..." value={formData.outcomes} onChange={(e) => handleInputChange("outcomes", e.target.value)} />
+          <textarea style={{ ...styles.input, height: '60px' }} placeholder="Key outcomes or agreements..." value={formData.outcomes} onChange={(e) => handleInputChange("outcomes", e.target.value)} />
 
           <label style={styles.label}>Follow-up Actions</label>
-          <textarea style={{...styles.input, height: '60px'}} placeholder="Enter next steps..." value={formData.followUps} onChange={(e) => handleInputChange("followUps", e.target.value)} />
+          <textarea style={{ ...styles.input, height: '60px' }} placeholder="Enter next steps..." value={formData.followUps} onChange={(e) => handleInputChange("followUps", e.target.value)} />
 
           <div style={styles.suggestedBox}>
-            <p style={{fontSize: '12px', fontWeight: 'bold', margin: '0 0 5px 0'}}>AI Suggested Follow-ups:</p>
-            <ul style={{fontSize: '12px', paddingLeft: '20px', margin: 0}}>
+            <p style={{ fontSize: '12px', fontWeight: 'bold', margin: '0 0 5px 0' }}>AI Suggested Follow-ups:</p>
+            <ul style={{ fontSize: '12px', paddingLeft: '20px', margin: 0 }}>
               <li>Schedule follow-up meeting in 2 weeks</li>
               <li>Send clinical brochure via email</li>
             </ul>
@@ -146,8 +147,8 @@ export default function LogInteractionScreen() {
       {/* CHAT SECTION (30%) */}
       <div style={styles.chatContainer}>
         <div style={styles.chatHeader}>
-          <span style={{fontSize: '14px', fontWeight: 'bold'}}>✨ AI Assistant</span>
-          <small style={{display: 'block', fontSize: '11px', opacity: 0.7}}>Log Interaction via Chat</small>
+          <span style={{ fontSize: '14px', fontWeight: 'bold' }}>✨ AI Assistant</span>
+          <small style={{ display: 'block', fontSize: '11px', opacity: 0.7 }}>Log Interaction via Chat</small>
         </div>
         <div style={styles.chatBox}>
           {chatHistory.map((m, i) => (
@@ -156,10 +157,10 @@ export default function LogInteractionScreen() {
           <div ref={chatEndRef} />
         </div>
         <div style={styles.chatInputRow}>
-          <input 
-            style={styles.chatInput} 
-            placeholder="Describe interaction..." 
-            value={chatInput} 
+          <input
+            style={styles.chatInput}
+            placeholder="Describe interaction..."
+            value={chatInput}
             onChange={(e) => setChatInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleChat()}
           />

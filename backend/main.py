@@ -6,7 +6,7 @@ import models
 import schemas
 from database import SessionLocal, engine
 import models
-from ai.agent import run_agent
+from ai.graph import app_graph
 
 # Create tables
 models.Base.metadata.create_all(bind=engine)
@@ -43,28 +43,10 @@ def log_interaction(interaction: schemas.InteractionCreate, db: Session = Depend
 def get_interactions(db: Session = Depends(get_db)):
     return db.query(Interaction).all()  
 
-
 @app.post("/chat")
 async def chat_endpoint(payload: dict):
-    try:
-        query = payload.get("query")
+    query = payload.get("query")
 
-        result = run_agent(query)
+    result = app_graph.invoke({"query": query})
 
-        print("AI RESULT:", result)  # debug
-
-        return result
-
-    except Exception as e:
-        print("ERROR:", str(e))
-        return {
-            "hcpName": "",
-            "interactionType": "",
-            "date": "",
-            "time": "",
-            "attendees": "",
-            "topics": "",
-            "sentiment": "",
-            "outcomes": "",
-            "followUps": ""
-        }
+    return result["result"]

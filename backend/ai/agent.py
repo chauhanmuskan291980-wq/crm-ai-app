@@ -36,18 +36,33 @@ def format_time(time_str):
     except:
         return ""
 
+
 def run_agent(query):
     response = chain.invoke({"input": query})
 
-    print("RAW AI:", response.content)  # debug
+    content = response.content.strip()
 
-    data = json.loads(response.content)
+    try:
+        data = json.loads(content)
+    except:
+        print("❌ JSON ERROR:", content)
+        data = {
+            "hcpName": "",
+            "interactionType": "",
+            "date": "",
+            "time": "",
+            "attendees": "",
+            "topics": "",
+            "sentiment": "",
+            "outcomes": "",
+            "followUps": ""
+        }
 
-    # ✅ Fix time
+    # Fix time
     if data.get("time"):
         data["time"] = format_time(data["time"])
 
-    # ✅ Fix date
+    # Fix date
     if data.get("date") == "":
         data["date"] = datetime.today().strftime("%Y-%m-%d")
 
