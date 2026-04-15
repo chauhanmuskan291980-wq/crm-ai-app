@@ -24,19 +24,40 @@ export default function LogInteractionScreen() {
     } catch (err) { console.error(err); }
   };
 
-  const handleChat = async () => {
-    if (!chatInput) return;
-    dispatch(addChatMessage({ role: "user", text: chatInput }));
-    const currentQuery = chatInput;
-    setChatInput("");
+ const handleChat = async () => {
+  if (!chatInput) return;
 
-    try {
-      const res = await axios.post("http://localhost:8000/chat", { query: currentQuery });
-      dispatch(addChatMessage({ role: "bot", text: res.data.response }));
-    } catch (err) {
-      dispatch(addChatMessage({ role: "bot", text: "Error connecting to LangGraph agent." }));
-    }
-  };
+  dispatch(addChatMessage({ role: "user", text: chatInput }));
+  const currentQuery = chatInput;
+  setChatInput("");
+
+  try {
+    const res = await axios.post("http://localhost:8000/chat", {
+      query: currentQuery,
+    });
+
+    const data = res.data;
+
+    // Show message
+    dispatch(
+      addChatMessage({
+        role: "bot",
+        text: "Form auto-filled using AI 🚀",
+      })
+    );
+
+    // 🔥 AUTO FILL FORM
+    Object.keys(data).forEach((key) => {
+      dispatch(updateField({ field: key, value: data[key] }));
+    });
+
+  } catch (err) {
+    dispatch(addChatMessage({
+      role: "bot",
+      text: "Error connecting to AI",
+    }));
+  }
+};
 
   return (
     <div style={styles.container}>

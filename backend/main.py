@@ -5,6 +5,8 @@ from models import Interaction
 import models
 import schemas
 from database import SessionLocal, engine
+import models
+from ai.agent import run_agent
 
 # Create tables
 models.Base.metadata.create_all(bind=engine)
@@ -44,4 +46,6 @@ def get_interactions(db: Session = Depends(get_db)):
 
 @app.post("/chat")
 async def chat_endpoint(payload: dict):
-    return {"response": "LangGraph coming next"}
+    query = payload.get("query")
+    result = run_agent(query)
+    return result
