@@ -15,7 +15,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -41,11 +41,30 @@ def log_interaction(interaction: schemas.InteractionCreate, db: Session = Depend
 
 @app.get("/interactions")
 def get_interactions(db: Session = Depends(get_db)):
-    return db.query(Interaction).all()  # ✅ FIXED
+    return db.query(Interaction).all()  
 
 
 @app.post("/chat")
 async def chat_endpoint(payload: dict):
-    query = payload.get("query")
-    result = run_agent(query)
-    return result
+    try:
+        query = payload.get("query")
+
+        result = run_agent(query)
+
+        print("AI RESULT:", result)  # debug
+
+        return result
+
+    except Exception as e:
+        print("ERROR:", str(e))
+        return {
+            "hcpName": "",
+            "interactionType": "",
+            "date": "",
+            "time": "",
+            "attendees": "",
+            "topics": "",
+            "sentiment": "",
+            "outcomes": "",
+            "followUps": ""
+        }

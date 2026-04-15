@@ -1,21 +1,54 @@
-from  .test_llm import llm
-from .prompts import extract_prompt
+from langchain_groq import ChatGroq
+from langchain_core.prompts import PromptTemplate
 import json
+from dotenv import load_dotenv
+from datetime import datetime
+
+load_dotenv()
+
+llm = ChatGroq(
+    model="llama-3.1-8b-instant",
+    temperature=0
+)
+
+prompt = PromptTemplate.from_template("""
+Extract CRM interaction details.
+
+STRICT RULES:
+- Return ONLY JSON
+- No explanation
+- All keys must exist
+- If missing, use ""
+
+Keys:
+hcpName, interactionType, date, time, attendees, topics, sentiment, outcomes, followUps
+
+Text:
+{input}
+""")
+
+chain = prompt | llm
+
+
+def format_time(time_str):
+    try:
+        return datetime.strptime(time_str, "%I %p").strftime("%H:%M")
+    except:
+        return ""
 
 def run_agent(query):
-    prompt = extract_prompt(query)
-    response = llm.invoke(prompt)
+    response = chain.invoke({"input": query})
 
-    try:
-        content = response.content.strip()
+    print("RAW AI:", response.content)  # debug
 
-        # clean markdown if exists
-        if "```" in content:
-            content = content.split("```")[1]
+    data = json.loads(response.content)
 
-        data = json.loads(content)
-        return data
+    # ✅ Fix time
+    if data.get("time"):
+        data["time"] = format_time(data["time"])
 
-    except Exception as e:
-        print("AI Error:", e)
-        return {"error": "Invalid AI response"}
+    # ✅ Fix date
+    if data.get("date") == "":
+        data["date"] = datetime.today().strftime("%Y-%m-%d")
+
+    return data
